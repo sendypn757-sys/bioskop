@@ -1,0 +1,21 @@
+$kind: http-request
+name: ✅ GET /jadwal?film_id= (filter per film)
+url: ?film_id={{film_id}}
+method: GET
+queryParams:
+  film_id: "{{film_id}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Semua jadwal milik film yang difilter', function() {
+        var filmId = parseInt(pm.collectionVariables.get('film_id'));
+        var items  = pm.response.json().data.data;
+        items.forEach(function(j) {
+          pm.expect(j.film_id).to.eql(filmId);
+        });
+      });
+    language: text/javascript
+order: 2000

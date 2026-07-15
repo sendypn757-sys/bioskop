@@ -1,0 +1,17 @@
+$kind: http-request
+name: ✅ GET /notifikasi (daftar)
+url: "{{base_url}}/notifikasi"
+method: GET
+headers:
+  Authorization: Bearer {{token_pelanggan}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Ada unread_count', function() {
+        pm.expect(pm.response.json()).to.have.property('unread_count');
+      });
+    language: text/javascript
+order: 1000

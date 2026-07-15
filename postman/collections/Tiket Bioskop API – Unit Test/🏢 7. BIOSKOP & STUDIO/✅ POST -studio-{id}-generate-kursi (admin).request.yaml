@@ -1,0 +1,29 @@
+$kind: http-request
+name: ✅ POST /studio/{id}/generate-kursi (admin)
+url: "{{base_url}}/studio/1/generate-kursi"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_admin}}
+body:
+  type: text
+  content: |-
+    {
+      "jumlah_baris": 5,
+      "kursi_per_baris": 10,
+      "baris_couple": ["D"],
+      "baris_vip": ["E"]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 201 atau 409', function() {
+        pm.expect([201, 409]).to.include(pm.response.code);
+      });
+      if (pm.response.code === 201) {
+        pm.test('Kursi berhasil digenerate', function() {
+          pm.expect(pm.response.json().data.total_kursi).to.be.above(0);
+        });
+      }
+    language: text/javascript
+order: 3000

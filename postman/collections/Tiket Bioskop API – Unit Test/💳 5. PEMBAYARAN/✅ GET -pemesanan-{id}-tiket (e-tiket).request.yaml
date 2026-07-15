@@ -1,0 +1,22 @@
+$kind: http-request
+name: ✅ GET /pemesanan/{id}/tiket (e-tiket)
+url: "{{base_url}}/pemesanan/{{pemesanan_id}}/tiket"
+method: GET
+headers:
+  Authorization: Bearer {{token_pelanggan}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('E-tiket memiliki token dan info film', function() {
+        var json = pm.response.json();
+        pm.expect(json.data).to.have.property('token_tiket');
+        pm.expect(json.data).to.have.property('film');
+        pm.expect(json.data).to.have.property('bioskop');
+        pm.expect(json.data).to.have.property('kursi');
+        console.log('Token tiket:', json.data.token_tiket);
+      });
+    language: text/javascript
+order: 3000

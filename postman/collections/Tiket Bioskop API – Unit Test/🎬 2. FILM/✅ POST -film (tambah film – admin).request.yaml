@@ -1,0 +1,31 @@
+$kind: http-request
+name: ✅ POST /film (tambah film – admin)
+url: "{{base_url}}/film"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_admin}}
+body:
+  type: text
+  content: |-
+    {
+      "judul": "Film Test Postman",
+      "genre": "Action",
+      "durasi_menit": 120,
+      "rating_usia": "SU",
+      "tanggal_rilis": "2025-06-01",
+      "sinopsis": "Film untuk keperluan testing Postman."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 201', function() {
+        pm.response.to.have.status(201);
+      });
+      pm.test('Film baru berhasil dibuat', function() {
+        var json = pm.response.json();
+        pm.expect(json.success).to.be.true;
+        pm.expect(json.data.judul).to.eql('Film Test Postman');
+      });
+    language: text/javascript
+order: 5000

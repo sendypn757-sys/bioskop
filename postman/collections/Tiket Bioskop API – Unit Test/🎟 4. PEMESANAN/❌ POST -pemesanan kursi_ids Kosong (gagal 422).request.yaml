@@ -1,0 +1,27 @@
+$kind: http-request
+name: ❌ POST /pemesanan kursi_ids Kosong (gagal 422)
+url: "{{base_url}}/pemesanan"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_pelanggan}}
+body:
+  type: text
+  content: |-
+    {
+      "jadwal_id": {{jadwal_id}},
+      "kursi_ids": [],
+      "tipe_penonton": "umum",
+      "metode_bayar": "qris"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 422', function() {
+        pm.response.to.have.status(422);
+      });
+      pm.test('Error pada field kursi_ids', function() {
+        pm.expect(pm.response.json().errors).to.have.property('kursi_ids');
+      });
+    language: text/javascript
+order: 4000

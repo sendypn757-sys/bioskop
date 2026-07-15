@@ -1,0 +1,18 @@
+$kind: http-request
+name: ✅ GET /bioskop (semua)
+url: "{{base_url}}/bioskop"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Setiap bioskop memiliki field nama dan kota', function() {
+        pm.response.json().data.forEach(function(b) {
+          pm.expect(b).to.have.property('nama');
+          pm.expect(b).to.have.property('kota');
+        });
+      });
+    language: text/javascript
+order: 2000

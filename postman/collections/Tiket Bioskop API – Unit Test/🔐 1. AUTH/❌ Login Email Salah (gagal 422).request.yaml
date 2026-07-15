@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "salah@gmail.com",
+      "password": "wrongpassword"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 422', function() {
+        pm.response.to.have.status(422);
+      });
+      pm.test('Ada pesan error email', function() {
+        var json = pm.response.json();
+        pm.expect(json.success).to.be.false;
+        pm.expect(json.errors).to.have.property('email');
+      });
+    language: text/javascript
+order: 3000

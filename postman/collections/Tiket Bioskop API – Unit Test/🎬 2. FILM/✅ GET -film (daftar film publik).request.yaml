@@ -1,0 +1,26 @@
+$kind: http-request
+name: ✅ GET /film (daftar film publik)
+url: "{{base_url}}/film"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Data adalah array', function() {
+        var json = pm.response.json();
+        pm.expect(json.success).to.be.true;
+        pm.expect(json.data.data).to.be.an('array');
+      });
+      pm.test('Film memiliki field judul dan genre', function() {
+        var film = pm.response.json().data.data[0];
+        if (film) {
+          pm.expect(film).to.have.property('judul');
+          pm.expect(film).to.have.property('genre');
+          pm.collectionVariables.set('film_id', film.id);
+          console.log('Film ID disimpan:', film.id);
+        }
+      });
+    language: text/javascript
+order: 1000

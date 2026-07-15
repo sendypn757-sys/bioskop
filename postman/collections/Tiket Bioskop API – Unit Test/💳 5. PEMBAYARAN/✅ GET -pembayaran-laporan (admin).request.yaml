@@ -1,0 +1,21 @@
+$kind: http-request
+name: ✅ GET /pembayaran/laporan (admin)
+url: ?dari=2025-01-01&sampai=2025-12-31
+method: GET
+headers:
+  Authorization: Bearer {{token_admin}}
+queryParams:
+  dari: 2025-01-01
+  sampai: 2025-12-31
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Ada field total_pendapatan', function() {
+        pm.expect(pm.response.json().data).to.have.property('total_pendapatan');
+        pm.expect(pm.response.json().data).to.have.property('total_transaksi');
+      });
+    language: text/javascript
+order: 4000

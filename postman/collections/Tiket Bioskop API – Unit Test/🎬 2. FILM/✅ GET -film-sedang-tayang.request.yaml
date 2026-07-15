@@ -1,0 +1,18 @@
+$kind: http-request
+name: ✅ GET /film/sedang-tayang
+url: "{{base_url}}/film/sedang-tayang"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Semua film berstatus sedang_tayang', function() {
+        var films = pm.response.json().data;
+        films.forEach(function(f) {
+          pm.expect(f.status_tayang).to.eql('sedang_tayang');
+        });
+      });
+    language: text/javascript
+order: 2000

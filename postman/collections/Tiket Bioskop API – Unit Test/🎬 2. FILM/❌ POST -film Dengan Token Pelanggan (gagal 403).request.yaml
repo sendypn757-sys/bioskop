@@ -1,0 +1,28 @@
+$kind: http-request
+name: ❌ POST /film Dengan Token Pelanggan (gagal 403)
+url: "{{base_url}}/film"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_pelanggan}}
+body:
+  type: text
+  content: |-
+    {
+      "judul": "Film Pelanggan",
+      "genre": "Komedi",
+      "durasi_menit": 100,
+      "rating_usia": "SU",
+      "tanggal_rilis": "2025-08-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 403', function() {
+        pm.response.to.have.status(403);
+      });
+      pm.test('Akses ditolak', function() {
+        pm.expect(pm.response.json().success).to.be.false;
+      });
+    language: text/javascript
+order: 7000

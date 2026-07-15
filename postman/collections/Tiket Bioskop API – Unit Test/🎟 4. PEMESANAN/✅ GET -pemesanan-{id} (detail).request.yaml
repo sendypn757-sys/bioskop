@@ -1,0 +1,20 @@
+$kind: http-request
+name: ✅ GET /pemesanan/{id} (detail)
+url: "{{base_url}}/pemesanan/{{pemesanan_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{token_pelanggan}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Pemesanan memiliki detail_pemesanan dan pembayaran', function() {
+        var json = pm.response.json();
+        pm.expect(json.data).to.have.property('detail_pemesanan');
+        pm.expect(json.data).to.have.property('pembayaran');
+        pm.expect(json.data).to.have.property('kode_booking');
+      });
+    language: text/javascript
+order: 6000

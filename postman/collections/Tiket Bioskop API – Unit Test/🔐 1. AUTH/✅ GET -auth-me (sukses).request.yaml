@@ -1,0 +1,19 @@
+$kind: http-request
+name: ✅ GET /auth/me (sukses)
+url: "{{base_url}}/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{token_pelanggan}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Data user ada', function() {
+        var json = pm.response.json();
+        pm.expect(json.data).to.have.property('email');
+        pm.expect(json.data).to.have.property('role');
+      });
+    language: text/javascript
+order: 5000

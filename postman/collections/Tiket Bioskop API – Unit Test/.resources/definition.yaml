@@ -1,0 +1,19 @@
+$kind: collection
+description: |-
+  Koleksi lengkap pengujian API Sistem Pembelian Tiket Bioskop
+  Studi Kasus: Basis Data Lanjut
+
+  Cara pakai:
+  1. Import file ini ke Postman
+  2. Import juga file Environment (tiket_bioskop_env.json)
+  3. Jalankan per folder atau klik Runner untuk jalankan semua sekaligus
+variables:
+  base_url: http://localhost:8000/api
+  token_admin: ""
+  token_pelanggan: ""
+  film_id: ""
+  jadwal_id: ""
+  kursi_id_1: ""
+  kursi_id_2: ""
+  pemesanan_id: ""
+  pembayaran_id: ""

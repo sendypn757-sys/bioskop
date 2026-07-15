@@ -1,0 +1,29 @@
+$kind: http-request
+name: ❌ POST /pemesanan Kursi Sudah Terisi (gagal 409)
+url: "{{base_url}}/pemesanan"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_pelanggan}}
+body:
+  type: text
+  content: |-
+    {
+      "jadwal_id": {{jadwal_id}},
+      "kursi_ids": [{{kursi_id_1}}, {{kursi_id_2}}],
+      "tipe_penonton": "umum",
+      "metode_bayar": "qris"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 409 – Conflict', function() {
+        pm.response.to.have.status(409);
+      });
+      pm.test('Pesan kursi sudah terisi', function() {
+        var json = pm.response.json();
+        pm.expect(json.success).to.be.false;
+        pm.expect(json.message).to.include('terisi');
+      });
+    language: text/javascript
+order: 2000

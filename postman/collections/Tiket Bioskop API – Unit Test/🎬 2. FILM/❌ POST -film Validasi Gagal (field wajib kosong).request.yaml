@@ -1,0 +1,26 @@
+$kind: http-request
+name: ❌ POST /film Validasi Gagal (field wajib kosong)
+url: "{{base_url}}/film"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_admin}}
+body:
+  type: text
+  content: |-
+    {
+      "durasi_menit": 120
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 422', function() {
+        pm.response.to.have.status(422);
+      });
+      pm.test('Errors berisi field yang kosong', function() {
+        var errors = pm.response.json().errors;
+        pm.expect(errors).to.have.property('judul');
+        pm.expect(errors).to.have.property('genre');
+      });
+    language: text/javascript
+order: 8000

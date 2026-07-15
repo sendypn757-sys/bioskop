@@ -1,0 +1,40 @@
+$kind: http-request
+name: ✅ POST /pemesanan (buat pemesanan – sukses)
+url: "{{base_url}}/pemesanan"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_pelanggan}}
+body:
+  type: text
+  content: |-
+    {
+      "jadwal_id": {{jadwal_id}},
+      "kursi_ids": [{{kursi_id_1}}, {{kursi_id_2}}],
+      "tipe_penonton": "umum",
+      "metode_bayar": "e_wallet"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 201', function() {
+        pm.response.to.have.status(201);
+      });
+      pm.test('Pemesanan berhasil dibuat', function() {
+        var json = pm.response.json();
+        pm.expect(json.success).to.be.true;
+        pm.expect(json.data).to.have.property('kode_booking');
+        pm.expect(json.data.status).to.eql('pending');
+        pm.collectionVariables.set('pemesanan_id', json.data.id);
+        console.log('Pemesanan ID:', json.data.id, '| Kode:', json.data.kode_booking);
+      });
+      pm.test('Harga akhir tidak negatif', function() {
+        pm.expect(pm.response.json().data.harga_akhir).to.be.at.least(0);
+      });
+      pm.test('Ada pembayaran dengan status pending', function() {
+        var pembayaran = pm.response.json().data.pembayaran;
+        pm.expect(pembayaran.status_bayar).to.eql('pending');
+        pm.collectionVariables.set('pembayaran_id', pembayaran.id);
+      });
+    language: text/javascript
+order: 1000

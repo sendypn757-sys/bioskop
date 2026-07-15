@@ -1,0 +1,24 @@
+$kind: http-request
+name: ❌ POST /film Tanpa Token (gagal 401)
+url: "{{base_url}}/film"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "judul": "Film Tanpa Token",
+      "genre": "Drama",
+      "durasi_menit": 90,
+      "rating_usia": "SU",
+      "tanggal_rilis": "2025-07-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 401', function() {
+        pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 6000

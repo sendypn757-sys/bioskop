@@ -1,0 +1,34 @@
+$kind: http-request
+name: ✅ GET /jadwal/{id}/kursi (denah kursi)
+url: "{{base_url}}/jadwal/{{jadwal_id}}/kursi"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function() {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Ada field denah_kursi dan total_tersedia', function() {
+        var json = pm.response.json();
+        pm.expect(json.data).to.have.property('denah_kursi');
+        pm.expect(json.data).to.have.property('total_tersedia');
+        pm.expect(json.data).to.have.property('total_terisi');
+      });
+      pm.test('Simpan kursi tersedia untuk pemesanan', function() {
+        var denah = pm.response.json().data.denah_kursi;
+        var found = [];
+        Object.keys(denah).forEach(function(baris) {
+          denah[baris].forEach(function(kursi) {
+            if (kursi.status === 'tersedia' && found.length < 2) {
+              found.push(kursi.id);
+            }
+          });
+        });
+        if (found.length >= 2) {
+          pm.collectionVariables.set('kursi_id_1', found[0]);
+          pm.collectionVariables.set('kursi_id_2', found[1]);
+          console.log('Kursi tersimpan:', found[0], found[1]);
+        }
+      });
+    language: text/javascript
+order: 3000

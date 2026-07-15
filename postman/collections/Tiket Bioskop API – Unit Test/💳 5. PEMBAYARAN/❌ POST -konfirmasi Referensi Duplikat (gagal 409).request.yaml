@@ -1,0 +1,26 @@
+$kind: http-request
+name: ❌ POST /konfirmasi Referensi Duplikat (gagal 409)
+url: "{{base_url}}/pembayaran/konfirmasi"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token_pelanggan}}
+body:
+  type: text
+  content: |-
+    {
+      "pemesanan_id": {{pemesanan_id}},
+      "nomor_referensi": "GOPAY-TRX-001",
+      "status": "success"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 409 atau 422', function() {
+        pm.expect([409, 422]).to.include(pm.response.code);
+      });
+      pm.test('success = false', function() {
+        pm.expect(pm.response.json().success).to.be.false;
+      });
+    language: text/javascript
+order: 2000

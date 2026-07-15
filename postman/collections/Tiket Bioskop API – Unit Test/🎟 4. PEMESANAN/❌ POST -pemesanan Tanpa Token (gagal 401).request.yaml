@@ -1,0 +1,23 @@
+$kind: http-request
+name: ❌ POST /pemesanan Tanpa Token (gagal 401)
+url: "{{base_url}}/pemesanan"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "jadwal_id": 1,
+      "kursi_ids": [1],
+      "tipe_penonton": "umum",
+      "metode_bayar": "qris"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 401', function() {
+        pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 3000
